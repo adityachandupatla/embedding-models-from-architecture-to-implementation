@@ -1,0 +1,62 @@
+
+Word Embeddings
+
+	Captures the meaning of the word as a vector in high dimensional space. Example: Word2Vec, Glove, etc
+
+Sentence Embeddings
+
+	Same as word embedding, but for entire sentences. Problem with word embeddings is that it doesn't capture the context of where the word is used. Sentence Embeddings can be thought of as contextualized Word Embeddings.
+
+	These were introduced in "Attention is all you need" paper. Within an "encoder", the sentence vectorized by "seeing" both left and right to encode context. The entire vector is fed to the "decoder" which will take in a single input, i.e, the first word and predict the next word. The next word is again taken as input along with the first word and then the third word is produced, and so on.
+
+	Note: LLM's use decoder-only only architecture.
+
+	BERT (Bi-directional Encoder Representation from Transformers) uses encoder-only architecture as described above. Note that BERT is not an LLM, it is a sentence embedding scheme.
+
+CLIP embeddings
+
+	Multi-modal embeddings for text and images
+
+Applications of embeddings:
+
+	- LLM's: Input tokens are converted to embeddings before feeding it to the network
+	
+	- Semantic Search: Used by search engines to improve search relevance
+
+	- RAG: Embeddings are a cornerstone
+
+		Other alternative for RAG is cross-encoder, which is a fine-tuned network which will take in a question-answer pair (i.e. the user's prompt is the question and one of your document from your database is a candidate answer) and outputs 1 or 0 to determine whether the answer is relevant to the question or not.
+
+		This will result in accurate result (more than an embedding) because we are using an LLM internally, i.e., the cross-encoder, to compute relevance, but it is compute intensive and impractical
+
+	- Recommendations: All items are represented as embeddings to efficiently provide recommendation
+
+	- Anomaly Detection
+
+BERT
+
+	Step 1
+
+		15% of the sentence is masked. The BERT is trained to predict the masked tokens. By doing so, BERT learns contextualized word-embeddings.
+
+		This process is done by a network called "Masked Language Model" MLM
+
+	Step 2
+
+		Next sentence prediction (NSP) - the dataset contains of 50% of examples where the second-sentence follows the first-sentence. The network is a classifier which when given a sentence pair must predict true/false
+
+	Once these 2 steps are done, we can fine-tune BERT to:
+	- Text classification
+	- Named entity recognition
+	- Question answering
+
+LLM's use tokens instead of words, therefore we need to encode tokens, not words. To do this, we use techniques such as:
+
+	- BPE: Byte-pair-encoding
+	- Wordpiece
+	- Sentence-piece
+
+Embeddings in RAG
+
+	For every user query, we cannot compute the similarity measure of the user's prompt and all the items in our database to extract relevant context. This is impractical. Instead, we use ANN (approximate nearest neighbor). Note: By default ANN is in-memory based solution. We convert it to on-disk solution and then use it because dataset sizes are typicall large in AI/ML.
+
