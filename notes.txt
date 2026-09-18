@@ -60,3 +60,53 @@ Embeddings in RAG
 
 	For every user query, we cannot compute the similarity measure of the user's prompt and all the items in our database to extract relevant context. This is impractical. Instead, we use ANN (approximate nearest neighbor). Note: By default ANN is in-memory based solution. We convert it to on-disk solution and then use it because dataset sizes are typicall large in AI/ML.
 
+An embedding model is a neural network:
+
+	fθ(text) → fixed-length vector
+
+We do not normally have a “correct vector” for each text. Instead, we have relationships: these texts are relevant to each other; those are not. A loss converts these relationships into gradients. The vector coordinates do not need predefined meanings. What matters is the geometry: which vectors have high similarity.
+
+	1. Word embeddings: learn from neighboring words
+
+	Word2Vec starts with trainable lookup tables: each word has a vector. In skip-gram training, a center word predicts words appearing nearby in real text. For example, across banking documents, “mortgage” often occurs near “loan”, “interest”, and “repayment”. With negative sampling:
+
+	- Increase the dot product between the center word and observed context words.
+	- Decrease it for sampled negative words.
+	- Backpropagate into the word-vector tables.
+
+	Words with similar contexts tend to acquire similar representations. Classic Word2Vec gives “bank” one vector regardless of whether it means a financial institution or a riverbank. GloVe instead learns vectors from global word co-occurrence statistics.
+
+	2. Sentence embeddings: learn a function of the entire text
+
+	A typical transformer embedding model does:
+
+		text → tokens → contextual token vectors → pooling → one vector
+
+	Pooling might average non-padding token vectors. It need not contain learned weights. BERT pretraining teaches masked-token prediction. This develops useful contextual representations, but does not directly teach pooled vectors to rank relevant passages. Sentence-embedding fine-tuning supplies that objective and updates the encoder weights.
+
+	The distinction is:
+	- Contextual token embedding: one vector per token, influenced by surrounding text.
+	- Sentence embedding: one vector representing the sentence or passage.
+
+	Example:
+
+		Query:
+		“Why did operating cash flow rise despite lower net income?”
+
+		Positive passage:
+		“Cash generated from operations increased because receivables
+		declined and inventory was reduced, offsetting lower earnings.”
+
+		Easy negative:
+		“The company appointed a new chief technology officer.”
+
+		Hard negative:
+		“Net income increased following a reduction in income-tax expense.”
+
+	Encode the query and passages independently, then compare their vectors. The query/document encoders may share weights or use separate weights. This learns relevance, not necessarily paraphrase similarity: a question and its answer mean different things but belong together for retrieval.
+
+	What backpropagation actually changes: The loss differentiates through:
+
+		similarity → pooled vectors → transformer → trainable weights
+
+	Gradient descent changes the shared function that produces embeddings. It does not merely move stored vectors for these particular training examples. Consequently, related unseen inputs can also receive better embeddings. Negatives discourage the trivial solution of mapping everything to the same vector.
